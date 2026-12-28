@@ -25,6 +25,12 @@ for (const [amount, parts] of cases) {
   });
 }
 
+test('keeps every cent of a very large amount', () => {
+  const result = splitbill('80000000000000.01', '--people', '1');
+  assert.equal(result.stdout, 'Person 1: €80000000000000.01\n');
+  assert.equal(result.status, 0);
+});
+
 test('shows an example instead of amounts when it cannot understand', () => {
   for (const args of [[], ['84.50'], ['84.50', '--people', '0'], ['84,50', '--people', '3'],
     ['84.50', '--people', '3', '--tip', '10']]) {

@@ -27,6 +27,13 @@ function read(args) {
   return Number.isSafeInteger(cents) && Number.isSafeInteger(people) ? { cents, people } : null;
 }
 
+// Puts the decimal point into the digits. Dividing by 100 would lose cents on
+// very large amounts.
+function inEuros(cents) {
+  const digits = String(cents).padStart(3, '0');
+  return `${digits.slice(0, -2)}.${digits.slice(-2)}`;
+}
+
 const bill = read(process.argv.slice(2));
 
 if (bill) {
@@ -35,7 +42,7 @@ if (bill) {
   const extra = cents % people;
   for (let i = 0; i < people; i++) {
     const part = share + (i < extra ? 1 : 0);
-    console.log(`Person ${i + 1}: €${(part / 100).toFixed(2)}`);
+    console.log(`Person ${i + 1}: €${inEuros(part)}`);
   }
 } else {
   console.error(USAGE);
