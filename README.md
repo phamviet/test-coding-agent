@@ -9,6 +9,16 @@ Person 2: €28.17
 Person 3: €28.16
 ```
 
+To add a tip, give it as a percentage of the bill. The tip is rounded to the
+nearest cent (half a cent goes up) and split along with the bill:
+
+```
+$ splitbill 84.50 --people 3 --tip 10
+Person 1: €30.99
+Person 2: €30.98
+Person 3: €30.98
+```
+
 Write the amount in euros with a dot, such as `84.50`. If it doesn't divide
 evenly, the first people pay one cent more, so the parts always add up to the
 total.
