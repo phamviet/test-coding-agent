@@ -19,9 +19,10 @@ Person 2: €30.98
 Person 3: €30.98
 ```
 
-Write the amount in euros with a dot, such as `84.50`. If it doesn't divide
-evenly, the first people pay one cent more, so the parts always add up to the
-total.
+Write the amount in euros with a dot or a comma, such as `84.50` or `84,50`,
+and without a separator for thousands: `1084,50`, not `1.084,50`. If it doesn't
+divide evenly, the first people pay one cent more, so the parts always add up to
+the total.
 
 ## Get the `splitbill` command on your computer
 

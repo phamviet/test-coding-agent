@@ -14,6 +14,8 @@ const cases = [
   ['90', ['30.00', '30.00', '30.00']],
   ['0.05', ['0.02', '0.02', '0.01']],
   ['10.5', ['3.50', '3.50', '3.50']],
+  ['84,50', ['28.17', '28.17', '28.16']],
+  ['10,5', ['3.50', '3.50', '3.50']],
 ];
 
 for (const [amount, parts] of cases) {
@@ -53,7 +55,9 @@ const mistakes = [
   [['--people', '3'], 'The amount of the bill is missing.'],
   [['84.50'], 'The number of people is missing.'],
   [['abc', '--people', '3'], 'The amount "abc" isn\'t a number like 84.50.'],
-  [['84,50', '--people', '3'], 'The amount "84,50" isn\'t a number like 84.50.'],
+  ...['1.084,50', '1,084.50', '8,4,5', '8.4.5', '84,', ',50'].map((amount) => [[amount, '--people', '3'],
+    `The amount "${amount}" isn't a number like 84.50.`]),
+  [['84,505', '--people', '3'], 'The amount "84,505" has more than two decimals.'],
   [['0', '--people', '3'], 'The amount must be more than zero.'],
   [['0.00', '--people', '3'], 'The amount must be more than zero.'],
   [['-5', '--people', '3'], 'The amount must be more than zero.'],

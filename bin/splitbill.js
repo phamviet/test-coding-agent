@@ -51,10 +51,10 @@ function read(args) {
   if (/^-\d/.test(typed)) {
     return { problem: 'The amount must be more than zero.' };
   }
-  if (/^\d+\.\d{3,}$/.test(typed)) {
+  if (/^\d+[.,]\d{3,}$/.test(typed)) {
     return { problem: `The amount "${typed}" has more than two decimals.` };
   }
-  const amount = /^(\d+)(?:\.(\d{1,2}))?$/.exec(typed);
+  const amount = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(typed);
   if (!amount) {
     return { problem: `The amount "${typed}" isn't a number like 84.50.` };
   }
