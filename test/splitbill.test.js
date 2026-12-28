@@ -48,13 +48,38 @@ test('keeps every cent of a very large amount', () => {
   assert.equal(result.status, 0);
 });
 
-test('shows an example instead of amounts when it cannot understand', () => {
-  for (const args of [[], ['84.50'], ['84.50', '--people', '0'], ['84,50', '--people', '3'],
-    ['84.50', '--people', '3', '--tip'], ['84.50', '--people', '3', '--tip', 'ten'],
-    ['84.50', '--people', '3', '--tip=-10']]) {
+const mistakes = [
+  [[], 'The amount of the bill is missing.'],
+  [['--people', '3'], 'The amount of the bill is missing.'],
+  [['84.50'], 'The number of people is missing.'],
+  [['abc', '--people', '3'], 'The amount "abc" isn\'t a number like 84.50.'],
+  [['84,50', '--people', '3'], 'The amount "84,50" isn\'t a number like 84.50.'],
+  [['0', '--people', '3'], 'The amount must be more than zero.'],
+  [['0.00', '--people', '3'], 'The amount must be more than zero.'],
+  [['-5', '--people', '3'], 'The amount must be more than zero.'],
+  [['-5.50', '--people', '3'], 'The amount must be more than zero.'],
+  [['84.505', '--people', '3'], 'The amount "84.505" has more than two decimals.'],
+  ...['0', '-1', '2.5', 'three'].map((people) => [['84.50', '--people', people],
+    `The number of people must be a whole number of 1 or more, not "${people}".`]),
+  [['84.50', '--people', '3', '--tip', 'ten'], 'The tip "ten" isn\'t a number like 10.'],
+  [['84.50', '--people', '3', '--tip', '-10'], 'The tip can\'t be negative.'],
+  [['84.50', '--people', '3', '--tip=-10'], 'The tip can\'t be negative.'],
+  [['84.50', '--people'], 'There is nothing after --people.'],
+  [['84.50', '--people', '3', '--tip'], 'There is nothing after --tip.'],
+  [['84.50', '--people', '--tip', '10'], 'There is nothing after --people.'],
+  [['84.50', '--peple', '3'], 'There is no option "--peple". The options are --people and --tip.'],
+  [['84.50', '-p', '3'], 'There is no option "-p". The options are --people and --tip.'],
+  [['84.50', '3'], '"3" is one thing too many.'],
+  [['90071992547409.92', '--people', '3'], 'The amount is too large.'],
+  [['90071992547409.91', '--people', '3', '--tip', '10'], 'The bill with the tip is too large.'],
+  [['84.50', '--people', '9007199254740992'], 'That is too many people.'],
+];
+
+for (const [args, problem] of mistakes) {
+  test(`explains what is wrong with: ${args.join(' ') || '(nothing)'}`, () => {
     const result = splitbill(...args);
-    assert.equal(result.stdout, '', args.join(' '));
-    assert.match(result.stderr, /^To split a bill, type for example: .*\n$/);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, `${problem}\nFor example: splitbill 84.50 --people 3 --tip 10\n`);
     assert.equal(result.status, 1);
-  }
-});
+  });
+}
